@@ -84,8 +84,8 @@ sort tölt be; a többi modul importtal kapcsolódik.
 | `js/store.js` | Az állapot: betöltés, mentés, `commit()`, `onRender()`. |
 | `js/router.js`, `js/tabs.js` | Nézetváltás hash-sel; fülek `data-tab="csoport:név"` / `data-panel` párokkal. |
 | `js/lessons.js`, `js/review-deck.js`, `js/labels.js`, `js/util.js` | Közös modell és segédfüggvények. |
-| `js/logic/` | **Tiszta számolás**, DOM és állapot nélkül, tesztekkel: `calc`, `dates`, `schedule`, `review`, `exam`, `mistakes`, `readiness`, `rulebook`, `search`. |
-| `js/views/` | Egy nézet vagy fül = egy modul (`overview`, `roadmap`, `library`, `lesson`, `quiz`, `exam`, `mistakes`, `review`, `labs`, `journal`, `readiness`, `settings` stb.). |
+| `js/logic/` | **Tiszta számolás**, DOM és állapot nélkül, tesztekkel: `calc`, `dates`, `schedule`, `review`, `exam`, `mistakes`, `readiness`, `rulebook`, `search`, `lesson-flow`. |
+| `js/views/` | Egy nézet vagy fül = egy modul (`overview`, `roadmap`, `library`, `lesson`, `lesson-flow`, `lesson-drawer`, `quiz`, `exam`, `mistakes`, `review`, `labs`, `journal`, `readiness`, `settings` stb.). |
 | `js/features/` | Nézetfüggetlen funkciók (`backup`, `attachments`, `idb`, `search`, `terms`, `tutorial`, `study-time`, `pwa`, `webmcp`). |
 | `js/lock/` | A nyilvános kiadás belépése: `crypto.js` (böngészőben és Node-ban is fut), `unlock.js`. Helyben nem töltődik be. |
 | `js/charts.js`, `js/diagrams.js` | SVG vonaldiagram; leckeábrák és a laborokkal közös megjelenítők. |
@@ -109,7 +109,8 @@ a `store.js`-ben; régi és importált mentést a `normalizeState()` egészít k
 vegyél fel**, különben a meglévő felhasználói adat eltörik.
 
 Mezők: `profile` (napi cél, `dailyLimitR`, `startDate`, `lastExportAt`), `progress[leckeId]`, `quizAttempts`,
-`moduleExams`, `mistakes[kérdésId]`, `journalEntries` (benne `brokenRules[]`), `questions`, `reviews[kártyaId]`,
+`moduleExams`, `mistakes[kérdésId]`, `journalEntries` (benne `brokenRules[]`), `lessonReviews` (egy mondatos review
+leckénként, naponta egy), `questions`, `reviews[kártyaId]`,
 `studyLog[nap]`, `weeklyReviews`, `readiness[kulcs]`, `mocks`, `rulebook` (`rules`, `ifThen`, `checklist`),
 `preChecks[nap]`, `activityDates`, `settings` (téma, csökkentett mozgás, `tutorialSeen`).
 
@@ -124,7 +125,7 @@ A képernyőképek a teljes ZIP mentésben benne vannak; a külön JSON export c
 
 ### CSS betöltési sorrend
 
-`tokens → base → layout → components → overview → lessons → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
+`tokens → base → layout → components → overview → lessons → lesson-flow → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
 A médialekérdezések a `responsive.css`-be (vagy a `features.css` végére) kerülnek: ha korábbi fájlba
 teszed őket, a később betöltött alapszabály felülírja, és telefonon szétesik az elrendezés.
 
@@ -192,6 +193,14 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
 - **7. kör (2026-10-19):** teljes ZIP mentés a napló képernyőképeivel, modulzáró vizsga és automatikus
   hibafüzet. Világosabb paletta és hétlépéses, kiemelős alkalmazásbemutató. Playwright ellenőrzések asztali
   és mobil Chromiumon, valamint valódi 404 válasz a hiányzó előnézeti fájlokra. 63 egységteszt és 12 böngészőteszt.
+- **8. kör (2026-11-29):** tanulási menet a lecke nézeten belül. A lecke végén „Tovább a leckekvízhez” (a lecke
+  saját kérdései, majd a két önellenőrző kérdés felidézésre; a kvíz végén a lecke kész), utána egy mondatos review
+  és „Következő lecke”. A review a leckéhez mentődik, nem a kereskedési naplóba, így nem zárja az ellenőrzőlista.
+  Modul-oldalsáv pipákkal (asztalon oldalt, telefonon a lecke tetején lenyitható). A leckekvíz hibái a hibafüzetbe
+  és az ismétlésbe kerülnek; a „Legjobb kvízeredmény” csak a teljes tudáspróbát számolja. 70 egységteszt és 14 böngészőteszt.
+- **Következő tervezett körök:** (2) gyors témaváltó, mélyebb sötét mód, tömörebb áttekintés; döntés kell arról,
+  hogy a papír alap marad-e. (3) Szinkron Firebase-zel: a felhasználónak kell projektet létrehoznia; a képernyőképek
+  helyben maradnak, mert a Firestore-dokumentum legfeljebb 1 MB.
 
 ### Nyitott ötletek
 

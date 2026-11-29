@@ -112,6 +112,20 @@
   .block-head__aside { white-space: normal; }
 }
 
+/* Lecke végi menet és modul-oldalsáv: egy hasábnál a modul leckéi a lecke tetejére kerülnek. */
+@media (max-width: 1180px) {
+  .lesson-side { max-height: none; overflow: visible; padding: 0; }
+  .lesson-side .module-drawer { display: none; }
+  .module-drawer--top { display: block; max-width: 68ch; margin: 0 0 1.75rem; padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .module-drawer--top[open] { padding-bottom: 0.75rem; }
+}
+@media (max-width: 560px) {
+  .lesson-flow { margin-top: 2.25rem; padding: 1.15rem 1.1rem 1.25rem; }
+  .lesson-flow .quiz-question { font-size: 1.125rem; }
+  .lesson-flow__actions > * { width: 100%; }
+  .lesson-flow__actions .text-button { justify-content: center; }
+}
+
 /* ---------- Csökkentett mozgás ---------- */
 
 body.reduce-motion *,

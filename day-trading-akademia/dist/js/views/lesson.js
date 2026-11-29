@@ -11,6 +11,8 @@ let returnView = "tananyag";
 let noteTimer = null;
 let pendingNote = null;
 
+export const getActiveLessonId = () => activeLessonId;
+
 function tableHTML(table) {
   if (!table) return "";
   return `<div class="table-wrap"><table><thead><tr>${table.head.map((cell) => `<th scope="col">${formatInline(cell)}</th>`).join("")}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell) => `<td>${formatInline(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;

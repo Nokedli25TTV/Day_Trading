@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="./css/components.css" />
     <link rel="stylesheet" href="./css/overview.css" />
     <link rel="stylesheet" href="./css/lessons.css" />
+    <link rel="stylesheet" href="./css/lesson-flow.css" />
     <link rel="stylesheet" href="./css/practice.css" />
     <link rel="stylesheet" href="./css/exam.css" />
     <link rel="stylesheet" href="./css/journal.css" />
@@ -290,15 +291,18 @@
 
         <section class="app-view" id="view-lecke" data-view="lecke" aria-labelledby="page-title" hidden>
           <button class="back-link" id="lesson-back" type="button"><span aria-hidden="true">←</span> <span id="lesson-back-label">Tananyag</span></button>
+          <details class="module-drawer module-drawer--top" id="lesson-module-top"></details>
           <div class="lesson-layout">
             <article class="lesson-article">
               <div id="lesson-content"></div>
+              <section class="lesson-flow" id="lesson-flow" aria-label="A lecke vége: leckekvíz és review"></section>
               <nav class="lesson-pager" aria-label="Leckék közötti lépés">
                 <button class="lesson-pager__link" id="lesson-prev" type="button"><small>Előző</small><span></span></button>
                 <button class="lesson-pager__link lesson-pager__link--next" id="lesson-next" type="button"><small>Következő</small><span></span></button>
               </nav>
             </article>
             <aside class="lesson-side" aria-label="Jegyzet és állapot">
+              <details class="module-drawer" id="lesson-module-side" open></details>
               <label for="lesson-note">Saját jegyzet</label>
               <textarea id="lesson-note" rows="8" maxlength="1200" placeholder="Írd le a saját szavaiddal a lényeget…"></textarea>
               <span class="autosave-copy" id="lesson-note-status">A jegyzet automatikusan mentődik.</span>

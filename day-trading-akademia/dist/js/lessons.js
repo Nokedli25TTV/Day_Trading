@@ -41,6 +41,13 @@ export const lessonStatus = (id) => (isLessonComplete(id) ? "done" : state.progr
 export const getCompletedCount = () => allLessons.filter((lesson) => isLessonComplete(lesson.id)).length;
 export const getNextLesson = () => allLessons.find((lesson) => !isLessonComplete(lesson.id)) || allLessons[allLessons.length - 1];
 
+// A legutóbb megnyitott lecke; ha még egyik sem volt nyitva, a következő.
+export function getRecentLesson() {
+  const opened = allLessons.filter((lesson) => state.progress[lesson.id]?.lastOpenedAt);
+  opened.sort((a, b) => String(state.progress[b.id].lastOpenedAt).localeCompare(String(state.progress[a.id].lastOpenedAt)));
+  return opened[0] || getNextLesson();
+}
+
 export function getModuleStats(module) {
   const completed = module.lessons.filter((lesson) => isLessonComplete(lesson.id)).length;
   return { completed, total: module.lessons.length, percent: Math.round((completed / module.lessons.length) * 100) };

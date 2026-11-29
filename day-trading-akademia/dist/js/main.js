@@ -8,6 +8,8 @@ import { initRoadmap } from "./views/roadmap.js";
 import { initReadiness } from "./views/readiness.js";
 import { initLibrary } from "./views/library.js";
 import { initLesson } from "./views/lesson.js";
+import { initLessonFlow } from "./views/lesson-flow.js";
+import { initLessonDrawer } from "./views/lesson-drawer.js";
 import { initQuiz } from "./views/quiz.js";
 import { initExam } from "./views/exam.js";
 import { initMistakes } from "./views/mistakes.js";
@@ -31,7 +33,7 @@ import { initWebMCP } from "./features/webmcp.js";
 initTabs();
 initRouter();
 [
-  initOverview, initRoadmap, initReadiness, initLibrary, initLesson, initQuiz, initReview, initLabs,
+  initOverview, initRoadmap, initReadiness, initLibrary, initLesson, initLessonFlow, initLessonDrawer, initQuiz, initReview, initLabs,
   initExam, initMistakes, initJournal, initQuestions, initStats, initWeeklyReview, initRulebook, initPrecheck, initSettings, initStudyTime, initSearch, initTerms, initTutorial,
 ].forEach((init) => init());
 

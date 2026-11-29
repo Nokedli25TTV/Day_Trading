@@ -88,6 +88,50 @@ test("az első indításos bemutató kiemel és továbblép", async ({ page }) =
   expect(errors).toEqual([]);
 });
 
+test("a lecke végéről kvízen és review-n át a következő leckére jut", async ({ page }) => {
+  const errors = await openApp(page);
+  await page.evaluate(() => { location.hash = "#lecke/delta-cvd"; });
+  await expect(page.locator("#page-title")).toHaveText(/Delta/);
+  const flow = page.locator("#lesson-flow");
+  await flow.locator('[data-flow="quiz"]').click();
+  const topline = await flow.locator(".exam-topline span").first().textContent();
+  const total = Number(topline.match(/\/ (\d+)/)[1]);
+  for (let step = 0; step < total; step += 1) {
+    if (await flow.locator("[data-flow-option]").count()) {
+      await flow.locator("[data-flow-option]").first().click();
+      await flow.locator('[data-flow="advance"]').click();
+    } else {
+      await flow.locator('[data-flow="reveal"]').click();
+      await flow.locator('[data-flow-grade="wrong"]').click();
+    }
+  }
+  await expect(flow.locator(".quiz-result__count")).toContainText(`/ ${total}`);
+  await flow.locator("textarea").fill("A delta a kezdeményezőt mutatja, a hatást az ár dönti el.");
+  await flow.locator('button[type="submit"]').click();
+  await expect(flow.locator(".lesson-flow__saved")).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("tradecraft-academy-qa-v1")));
+  expect(saved.progress["delta-cvd"].completed).toBe(true);
+  expect(saved.lessonReviews).toHaveLength(1);
+  expect(Object.values(saved.mistakes).some((item) => item.source === "lesson")).toBe(true);
+
+  await flow.locator('[data-flow="next"]').click();
+  await expect(page).toHaveURL(/#lecke\/footprint$/);
+  await expect(flow.locator('[data-flow="quiz"]')).toBeVisible();
+
+  // A modul leckéi asztalon oldalt, telefonon a lecke tetején lenyitva látszanak.
+  const drawer = page.locator(".module-drawer:visible");
+  await expect(drawer).toHaveCount(1);
+  if (!(await drawer.evaluate((element) => element.open))) await drawer.locator("summary").click();
+  await expect(drawer.locator('[aria-current="page"]')).toContainText("Footprint");
+  await expect(drawer.locator(".is-done")).toContainText("Delta");
+  await drawer.locator('[data-open-lesson="delta-cvd"]').click();
+  await expect(page).toHaveURL(/#lecke\/delta-cvd$/);
+  await expect(flow).toContainText("A delta a kezdeményezőt mutatja");
+  const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  expect(errors).toEqual([]);
+});
+
 test("a hiányzó statikus fájl 404 választ ad", async ({ request }) => {
   const response = await request.get("/nem-letezo-modul.js");
   expect(response.status()).toBe(404);

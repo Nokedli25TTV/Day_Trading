@@ -1,7 +1,7 @@
 // Áttekintés: következő lecke, mai menet, heti terv, a hat hónap csíkja és az állapotlista.
 import { DATA } from "../../data.js";
 import { state, onRender, getStreak } from "../store.js";
-import { allLessons, TOTAL_WEEKS, getNextLesson, getCompletedCount, getModuleStats, isLessonComplete, ticksHTML, lessonRowHTML, getSchedule, getWeekProgress, weekRangeLabel } from "../lessons.js";
+import { allLessons, TOTAL_WEEKS, getNextLesson, getRecentLesson, getCompletedCount, getModuleStats, isLessonComplete, ticksHTML, lessonRowHTML, getSchedule, getWeekProgress, weekRangeLabel } from "../lessons.js";
 import { dueCount, reviewedToday } from "../review-deck.js";
 import { journalStats } from "../logic/calc.js";
 import { $, setText, setMeter, escapeHTML, formatNumber, isToday, shortDate } from "../util.js";
@@ -41,7 +41,11 @@ function renderOverview() {
   const allDone = completed === allLessons.length;
   const currentModule = DATA.modules.find((module) => module.id === next.moduleId) || DATA.modules[0];
   const moduleStats = getModuleStats(currentModule);
-  const bestQuiz = state.quizAttempts.length ? Math.max(...state.quizAttempts.map((attempt) => Number(attempt.percent) || 0)) : null;
+  // A legjobb eredmény a teljes tudáspróbából számít: a rövid leckekvíz könnyen 100% lenne.
+  const fullQuizzes = state.quizAttempts.filter((attempt) => !attempt?.lessonId);
+  const bestQuiz = fullQuizzes.length ? Math.max(...fullQuizzes.map((attempt) => Number(attempt.percent) || 0)) : null;
+  const recent = getRecentLesson();
+  const reviewedLesson = state.lessonReviews.some((review) => isToday(review.createdAt) || isToday(review.updatedAt));
 
   setText("#focus-module", allDone ? "Minden lecke kész · ismétlés" : `Következő lecke · ${next.moduleNumber} ${next.moduleTitle}`);
   setText("#focus-title", next.title);
@@ -74,7 +78,7 @@ function renderOverview() {
     { title: next.title, detail: `${next.duration} perc · ${next.moduleTitle}`, done: isLessonComplete(next.id), action: "Lecke", attr: `data-open-lesson="${next.id}"` },
     ...(due || reviewedToday() ? [{ title: due ? `${due} kártya ismétlése` : "Ismétlés", detail: "Önellenőrző kérdések és korábbi hibás válaszok", done: !due, action: "Ismétlés", attr: 'data-view-target="gyakorlas" data-tab="practice:review"' }] : []),
     { title: "3–5 kvízkérdés", detail: "Aktív felidézés, azonnali magyarázattal", done: state.quizAttempts.some((attempt) => isToday(attempt.completedAt)), action: "Kvíz", attr: 'data-view-target="gyakorlas" data-tab="practice:quiz"' },
-    { title: "Egy mondatos review", detail: "Mit értettél meg, mi maradt kérdés?", done: state.journalEntries.some((entry) => isToday(entry.createdAt)), action: "Napló", attr: 'data-view-target="naplo"' },
+    { title: "Egy mondatos review", detail: `Mit értettél meg, mi maradt kérdés? · ${recent.title}`, done: reviewedLesson || state.journalEntries.some((entry) => isToday(entry.createdAt)), action: "Review", attr: `data-lesson-review="${recent.id}"` },
   ];
   $("#daily-steps").innerHTML = steps.map((item, index) => `<li class="step${item.done ? " done" : ""}"><span class="step__mark" aria-hidden="true">${item.done ? "✓" : index + 1}</span><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.detail)}${item.done ? " · ma kész" : ""}</small></div><button class="text-button" type="button" ${item.attr}>${item.action}</button></li>`).join("");
 }

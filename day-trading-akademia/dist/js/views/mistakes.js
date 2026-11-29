@@ -8,7 +8,7 @@ let filter = "active";
 
 function cardHTML(item) {
   const lesson = getLesson(item.lesson);
-  const source = item.source === "exam" ? "Modulvizsga" : item.source === "review" ? "Ismétlés" : "Tudáspróba";
+  const source = item.source === "exam" ? "Modulvizsga" : item.source === "review" ? "Ismétlés" : item.source === "lesson" ? "Leckekvíz" : "Tudáspróba";
   return `<article class="mistake-card${item.resolvedAt ? " is-resolved" : ""}">
     <div class="mistake-card__meta"><span>${source}</span><span>${item.wrongCount || 1} hiba</span><span>${formatDate(item.lastWrongAt)}</span></div>
     <h3>${escapeHTML(item.question)}</h3>

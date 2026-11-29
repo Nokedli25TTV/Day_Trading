@@ -125,7 +125,8 @@ A képernyőképek a teljes ZIP mentésben benne vannak; a külön JSON export c
 
 ### CSS betöltési sorrend
 
-`tokens → base → layout → components → overview → lessons → lesson-flow → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
+`tokens → theme-lab → base → layout → components → overview → lessons → lesson-flow → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
+A `theme-lab.css` ideiglenes (lásd a 2. kört a Történetben).
 A médialekérdezések a `responsive.css`-be (vagy a `features.css` végére) kerülnek: ha korábbi fájlba
 teszed őket, a később betöltött alapszabály felülírja, és telefonon szétesik az elrendezés.
 
@@ -199,7 +200,9 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
   Modul-oldalsáv pipákkal (asztalon oldalt, telefonon a lecke tetején lenyitható). A leckekvíz hibái a hibafüzetbe
   és az ismétlésbe kerülnek; a „Legjobb kvízeredmény” csak a teljes tudáspróbát számolja. 70 egységteszt és 14 böngészőteszt.
 - **Következő tervezett körök:** (2) gyors témaváltó, mélyebb sötét mód, tömörebb áttekintés; döntés kell arról,
-  hogy a papír alap marad-e. (3) Szinkron Firebase-zel: a felhasználónak kell projektet létrehoznia; a képernyőképek
+  hogy a papír alap marad-e. A döntéshez ideiglenes témapróba fut: `?temak=1` címmel lebegő választó jelenik meg
+  (`js/features/theme-lab.js`, `css/theme-lab.css`) hat változattal: Papír, Krém papír, Szürkület, Éjkék, Terminál,
+  Grafit. A mentett beállítást nem módosítja. A döntés után a nyertes a `tokens.css`-be kerül, a témapróba törlendő. (3) Szinkron Firebase-zel: a felhasználónak kell projektet létrehoznia; a képernyőképek
   helyben maradnak, mert a Firestore-dokumentum legfeljebb 1 MB.
 
 ### Nyitott ötletek

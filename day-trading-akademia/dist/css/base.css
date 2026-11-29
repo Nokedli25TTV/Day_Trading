@@ -126,10 +126,12 @@ select {
 .danger-button:active,
 .hero-button:active { transform: scale(0.98); }
 
-.primary-button { background: var(--accent); color: var(--on-accent); }
-.secondary-button { border-color: var(--line-strong); background: var(--surface); color: var(--text); }
+.primary-button { background: var(--accent-fill); color: var(--on-accent-fill); }
+.secondary-button { border-color: var(--ghost-line); background: var(--surface-2); color: var(--text); }
 .danger-button { border-color: var(--bad-line); background: var(--bad-soft); color: var(--bad); }
-.hero-button { background: var(--hero-text); color: var(--hero-bg); }
+.hero-button { gap: 0.45rem; background: var(--hero-text); color: var(--hero-bg); box-shadow: var(--button-shadow); }
+/* Kisebb gomb listasorokba és kártyákba (8 × 14 px belső margó). */
+.button-sm { min-height: 36px; padding: 0.5rem 0.875rem; border-radius: 8px; font-size: 0.875rem; }
 
 .text-button {
   min-height: 36px;
@@ -171,10 +173,10 @@ select {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .primary-button:hover { background: var(--accent-hover); }
-  .secondary-button:hover { background: var(--hover); }
+  .primary-button:hover { background: var(--accent-fill-hover); }
+  .secondary-button:hover { border-color: var(--text-3); background: var(--ghost-hover); }
   .danger-button:hover { border-color: var(--bad); }
-  .hero-button:hover { background: var(--surface); }
+  .hero-button:hover { background: var(--hero-muted); }
   .text-button:hover { text-decoration-color: currentColor; }
   .icon-button:hover { background: var(--hover); color: var(--text); }
 }

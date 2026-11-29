@@ -167,17 +167,23 @@ teszed őket, a később betöltött alapszabály felülírja, és telefonon sz�
 
 Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési terminál”.
 
-- **Színek:** világos, levegős kék-papír alap és semleges „Grafit” sötét mód (kékes árnyalat nélküli szürke,
-  indigó kiemelés), OKLCH tokenekkel a `css/tokens.css`-ben. A Grafitot a felhasználó választotta hat változat közül
-  (2026-11-29). A sötét értékek kétszer szerepelnek (`prefers-color-scheme` és `[data-theme="dark"]`): mindkettőt
+- **Színek:** világos, levegős kék-papír alap és rétegezett „Grafit” sötét mód (indigó kiemelés), tokenekkel a
+  `css/tokens.css`-ben. A Grafitot a felhasználó választotta hat változat közül (2026-11-29), majd rétegekre bontottuk:
+  `--bg` #0b0d12, kártya `--surface` #131620, másodlagos gomb `--surface-2` #1c1f2a (`--ghost-line` #2d3244),
+  kitöltött gomb `--accent-fill` #5d5fef fehér felirattal (a #6366f1 árnyalata, de 4,5:1 fölött). A sötét értékek kétszer szerepelnek (`prefers-color-scheme` és `[data-theme="dark"]`): mindkettőt
   módosítsd. A menüsor gyors témaváltója (`js/features/theme-toggle.js`) a `settings.theme` értéket írja.
 - **A zöld és a piros jelentést hordoz** (helyes/hibás, bid/ask, nyerő/vesztő R). Díszítésre és
   haladásjelzésre a kék (`--accent`) való.
 - **Diagramok:** `--series-1..3` a dataviz referencia-palettából, a saját felületeinken ellenőrizve
   (`validate_palette.js --pairs all`). Egy tengely, hajszálvékony rács, 2 px-es vonal, a szöveg soha nem
   veszi fel az adatszínt, két vagy több sorozatnál jelmagyarázat, tooltip egérrel és nyílbillentyűkkel.
-- **Elrendezés:** listasorok és elválasztó vonalak, kártyarács helyett. Az egyetlen telített felület
-  az áttekintés „Következő lecke” blokkja.
+- **Elrendezés:** az áttekintésen kártyarétegek (`.card`, `--card-line`, `--radius-lg` 14 px): a „Mai menet” lépései
+  külön kártyák, az első el nem végzett lépés kiemelt (`--active-bg`, `--active-line`) kategóriajelvénnyel; az „Állapot”
+  négy stat-kártya ikonnal; a naptár saját kártyán. Hosszú listák (leckék, napló) továbbra is listasorok vonalakkal.
+  Az egyetlen telített felület a „Következő lecke” Hero-blokk (`--hero-gradient`, élfény, modulcímke jelvényben).
+- **Gombok, három szint:** Hero gomb (világos, árnyékkal, „→”), elsődleges (`.primary-button`, kitöltött `--accent-fill`),
+  másodlagos (`.secondary-button`, felület + keret, rámutatásra világosodik). Kártyákban és sorokban `.button-sm`.
+  Kattintható műveletet ne jelölj sima színes szöveggel: az ál-link gomb volt a „drótváz” érzet fő oka.
 - **Navigáció:** lebegő üveg kapszula (felül, telefonon alul); az aktív elem jelölője `clip-path`-szal csúszik.
 - **Tipográfia:** Instrument Sans, rögzített rem skála. Számoszlopokban `tabular-nums`.
 - **Mozgás:** 150–280 ms, `--ease-out`, csak `transform`, `opacity` és `clip-path`.
@@ -224,6 +230,10 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
   kerültek, alattuk csak az aktuális hét. 72 egységteszt és 14 böngészőteszt.
 - **10. kör (2026-11-29):** felhős szinkron Firebase-zel (Google-bejelentkezés a beállításokban, élő szinkron
   eszközök között, első bejelentkezéskor választás, „Szinkronizálva” jelzés). 85 egységteszt és 14 böngészőteszt.
+- **11. kör (2026-11-29):** felületrétegek és gombhierarchia egy dizájnkritika alapján: mélyebb sötét háttér, külön
+  kártyák a Mai menetnek, az Állapotnak és a naptárnak, kiemelt aktív lépés kategóriajelvényekkel, valódi gombok
+  (kitöltött, másodlagos, kicsi), színátmenetes Hero jelvényes modulcímkével. Fejlécgomb a szinkron bejelentkezéshez,
+  és a service worker mindig friss fájlt kér (`no-cache`).
 
 ### Nyitott ötletek
 

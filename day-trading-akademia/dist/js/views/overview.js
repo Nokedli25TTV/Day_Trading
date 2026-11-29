@@ -61,7 +61,7 @@ function renderOverview() {
   $("#focus-meta").innerHTML = `<span>${next.week}. hét</span><span>${next.duration} perc</span><span>${moduleStats.completed}/${moduleStats.total} kész a modulból</span>`;
   const continueButton = $("#continue-button");
   continueButton.dataset.openLesson = next.id;
-  continueButton.textContent = allDone ? "Lecke átismétlése" : state.progress[next.id] ? "Tanulás folytatása" : "Lecke megkezdése";
+  continueButton.textContent = `${allDone ? "Lecke átismétlése" : state.progress[next.id] ? "Tanulás folytatása" : "Lecke megkezdése"} →`;
 
   const due = dueCount();
   setText("#stat-percent", `${percent}%`);
@@ -84,12 +84,17 @@ function renderOverview() {
   }).join("");
 
   const steps = [
-    { title: next.title, detail: `${next.duration} perc · ${next.moduleTitle}`, done: isLessonComplete(next.id), action: "Lecke", attr: `data-open-lesson="${next.id}"` },
-    ...(due || reviewedToday() ? [{ title: due ? `${due} kártya ismétlése` : "Ismétlés", detail: "Önellenőrző kérdések és korábbi hibás válaszok", done: !due, action: "Ismétlés", attr: 'data-view-target="gyakorlas" data-tab="practice:review"' }] : []),
-    { title: "3–5 kvízkérdés", detail: "Aktív felidézés, azonnali magyarázattal", done: state.quizAttempts.some((attempt) => isToday(attempt.completedAt)), action: "Kvíz", attr: 'data-view-target="gyakorlas" data-tab="practice:quiz"' },
-    { title: "Egy mondatos review", detail: `Mit értettél meg, mi maradt kérdés? · ${recent.title}`, done: reviewedLesson || state.journalEntries.some((entry) => isToday(entry.createdAt)), action: "Review", attr: `data-lesson-review="${recent.id}"` },
+    { badge: "Olvasás", title: next.title, detail: `${next.duration} perc · ${next.moduleTitle}`, done: isLessonComplete(next.id), action: "Lecke", attr: `data-open-lesson="${next.id}"` },
+    ...(due || reviewedToday() ? [{ badge: "Felidézés", title: due ? `${due} kártya ismétlése` : "Ismétlés", detail: "Önellenőrző kérdések és korábbi hibás válaszok", done: !due, action: "Ismétlés", attr: 'data-view-target="gyakorlas" data-tab="practice:review"' }] : []),
+    { badge: "Gyakorlás", title: "3–5 kvízkérdés", detail: "Aktív felidézés, azonnali magyarázattal", done: state.quizAttempts.some((attempt) => isToday(attempt.completedAt)), action: "Kvíz", attr: 'data-view-target="gyakorlas" data-tab="practice:quiz"' },
+    { badge: "Reflexió", title: "Egy mondatos review", detail: `Mit értettél meg, mi maradt kérdés? · ${recent.title}`, done: reviewedLesson || state.journalEntries.some((entry) => isToday(entry.createdAt)), action: "Review", attr: `data-lesson-review="${recent.id}"` },
   ];
-  $("#daily-steps").innerHTML = steps.map((item, index) => `<li class="step${item.done ? " done" : ""}"><span class="step__mark" aria-hidden="true">${item.done ? "✓" : index + 1}</span><div><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.detail)}${item.done ? " · ma kész" : ""}</small></div><button class="text-button" type="button" ${item.attr}>${item.action}</button></li>`).join("");
+  // Az első el nem végzett lépés a mai fő feladat: kiemelt kártya és kitöltött gomb.
+  const active = steps.findIndex((item) => !item.done);
+  $("#daily-steps").innerHTML = steps.map((item, index) => {
+    const current = index === active;
+    return `<li class="step${item.done ? " done" : ""}${current ? " is-active" : ""}"${current ? ' aria-current="step"' : ""}><span class="step__mark" aria-hidden="true">${item.done ? "✓" : index + 1}</span><div><span class="step__badge">${item.badge}</span><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.detail)}${item.done ? " · ma kész" : ""}</small></div><button class="${current ? "primary-button" : "secondary-button"} button-sm" type="button" ${item.attr}>${item.action}${current ? " →" : ""}</button></li>`;
+  }).join("");
 }
 
 export function initOverview() {

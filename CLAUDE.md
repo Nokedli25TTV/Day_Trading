@@ -230,7 +230,7 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
 - Generált számolós feladatok; charthelyzet-gyakorló.
 - Setup-kártyák saját statisztikával; érzelmi minták; havi összefoglaló a heti review-kból.
 - Session-óra magyar idő szerint; saját kontraktus-puska; prop cég összehasonlító lap; CSV import a platformból.
-- Szinkron eszközök között; emlékeztetők; a kezdőlap testreszabása; angol felület.
+- Emlékeztetők; a kezdőlap testreszabása; angol felület.
 
 - A betűtípus helyben tárolása (most a service worker gyorsítótárazza az első online betöltés után).
 - További leckeábrák: delta és CVD, erőfeszítés és eredmény, session-idők.

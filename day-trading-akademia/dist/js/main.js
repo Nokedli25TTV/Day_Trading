@@ -30,6 +30,7 @@ import { initTutorial } from "./features/tutorial.js";
 import { initPWA } from "./features/pwa.js";
 import { initWebMCP } from "./features/webmcp.js";
 import { initThemeToggle } from "./features/theme-toggle.js";
+import { initSync } from "./features/sync.js";
 
 initTabs();
 initRouter();
@@ -47,4 +48,5 @@ window.tradecraftReady = true;
 initBackup();
 initPWA();
 initWebMCP();
+initSync();
 if (storageRecovered) showToast("A korábbi helyi adat nem volt olvasható, ezért biztonságos alapállapotot töltöttünk be.", true);

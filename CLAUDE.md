@@ -18,7 +18,8 @@ Ha egy fájl 250 sor fölé nő, bontsd szét, mielőtt továbbírod.
 ## Futtatás és ellenőrzés
 
 Nincs build lépés: a `day-trading-akademia/dist` mappa maga az oldal. Az alkalmazás futásidejű
-függőségmentes; a Playwright csak fejlesztői függőség a valódi böngészős ellenőrzésekhez.
+függőségmentes; a Playwright csak fejlesztői függőség a valódi böngészős ellenőrzésekhez. Kivétel a felhős szinkron:
+bejelentkezés után a Firebase SDK töltődik be a gstatic.com-ról (lásd „Felhős szinkron”).
 A kód ES modulokból áll, ezért webszerverről kell megnyitni (fájlként megnyitva nem indul el).
 A felhasználó a gyökérben lévő `Inditas.bat` fájllal indítja: ez elindítja a `preview-server.mjs`-t
 (`http://127.0.0.1:4173`) és megnyitja a böngészőt. Ha az alkalmazás nem indul el, az `index.html`
@@ -84,9 +85,10 @@ sort tölt be; a többi modul importtal kapcsolódik.
 | `js/store.js` | Az állapot: betöltés, mentés, `commit()`, `onRender()`. |
 | `js/router.js`, `js/tabs.js` | Nézetváltás hash-sel; fülek `data-tab="csoport:név"` / `data-panel` párokkal. |
 | `js/lessons.js`, `js/review-deck.js`, `js/labels.js`, `js/util.js` | Közös modell és segédfüggvények. |
-| `js/logic/` | **Tiszta számolás**, DOM és állapot nélkül, tesztekkel: `calc`, `dates`, `schedule`, `review`, `exam`, `mistakes`, `readiness`, `rulebook`, `search`, `lesson-flow`. |
+| `js/logic/` | **Tiszta számolás**, DOM és állapot nélkül, tesztekkel: `calc`, `dates`, `schedule`, `review`, `exam`, `mistakes`, `readiness`, `rulebook`, `search`, `lesson-flow`, `sync`. |
 | `js/views/` | Egy nézet vagy fül = egy modul (`overview`, `roadmap`, `library`, `lesson`, `lesson-flow`, `lesson-drawer`, `quiz`, `exam`, `mistakes`, `review`, `labs`, `journal`, `readiness`, `settings` stb.). |
-| `js/features/` | Nézetfüggetlen funkciók (`backup`, `attachments`, `idb`, `search`, `terms`, `tutorial`, `study-time`, `pwa`, `webmcp`). |
+| `js/features/` | Nézetfüggetlen funkciók (`backup`, `attachments`, `idb`, `search`, `terms`, `tutorial`, `study-time`, `pwa`, `webmcp`, `theme-toggle`, `sync`). |
+| `js/sync/` | Felhős szinkron: `firebase-config.js` (nyilvános webes beállítás), `firebase.js` (SDK és hálózat), `engine.js` (a menet). |
 | `js/lock/` | A nyilvános kiadás belépése: `crypto.js` (böngészőben és Node-ban is fut), `unlock.js`. Helyben nem töltődik be. |
 | `js/charts.js`, `js/diagrams.js` | SVG vonaldiagram; leckeábrák és a laborokkal közös megjelenítők. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline működés és telepíthetőség. |
@@ -113,6 +115,22 @@ Mezők: `profile` (napi cél, `dailyLimitR`, `startDate`, `lastExportAt`), `prog
 leckénként, naponta egy), `questions`, `reviews[kártyaId]`,
 `studyLog[nap]`, `weeklyReviews`, `readiness[kulcs]`, `mocks`, `rulebook` (`rules`, `ifThen`, `checklist`),
 `preChecks[nap]`, `activityDates`, `settings` (téma, csökkentett mozgás, `tutorialSeen`).
+
+### Felhős szinkron (Firebase)
+
+- Firebase-projekt: `trading101` (Spark, ingyenes). Google-bejelentkezés, Firestore. Az adat helye
+  `users/{uid}/areas/{terület}`, területenként egy dokumentum JSON-szövegként (`json`, `hash`, `clientTime`).
+- A területeket a `js/logic/sync.js` `SYNC_AREAS` sorolja fel. **Új állapotmezőt ide is vegyél fel** (teszt ellenőrzi).
+  A `settings` (megjelenés) és a profil `updatedAt`/`lastExportAt` mezője eszközönként külön marad; a képernyőképek
+  nem szinkronizálnak (a Firestore-dokumentum legfeljebb 1 MB).
+- A Firestore szabálya: csak a bejelentkezett felhasználó olvashatja és írhatja a saját `users/{uid}` ágát.
+  A `firebase-config.js` értékei nyilvánosak, a védelmet ez a szabály adja. Szolgáltatásfiók-kulcs soha ne kerüljön a repóba.
+- Az SDK (13.3.0) csak bejelentkezéskor vagy korábbi bejelentkezés után töltődik le a gstatic.com-ról; nélküle és net
+  nélkül az oldal ugyanúgy működik. A helyi igazság a localStorage; az `engine.js` mentés után feltölti a változott
+  területet, és élőben letölti a másik eszköz módosítását (ütközésnél a későbbi nyer). Első bejelentkezéskor, ha
+  mindkét oldalon más adat van, a felhasználó választ, és a felhő választásakor előbb ZIP mentés készül.
+- `?qa=1` módban a szinkron ki van kapcsolva. A „Minden adat törlése” előbb leválasztja a szinkront, így a felhő megmarad.
+- A motor tesztje hamis felhővel fut (`tests/sync-engine.test.mjs`); a valódi bejelentkezést csak a felhasználó próbálhatja ki.
 
 IndexedDB (`tradecraft-akademia`): a napló képernyőképei és az automatikus mentés fájlkezelője.
 A képernyőképek a teljes ZIP mentésben benne vannak; a külön JSON export csak az állapotot tartalmazza.
@@ -204,8 +222,8 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
   gyors témaváltó a menüsorban (asztalon és telefonon). Áttekintés: az „Állapot” 2×2 tömör szám (teljesítés,
   sorozat, legjobb kvíz, esedékes ismétlés), a többi a „Továbbiak” alatt; az elmaradt leckék összecsukható sávba
   kerültek, alattuk csak az aktuális hét. 72 egységteszt és 14 böngészőteszt.
-- **Következő tervezett kör:** szinkron Firebase-zel. A felhasználónak kell projektet létrehoznia; a képernyőképek
-  helyben maradnak, mert a Firestore-dokumentum legfeljebb 1 MB.
+- **10. kör (2026-11-29):** felhős szinkron Firebase-zel (Google-bejelentkezés a beállításokban, élő szinkron
+  eszközök között, első bejelentkezéskor választás, „Szinkronizálva” jelzés). 85 egységteszt és 14 böngészőteszt.
 
 ### Nyitott ötletek
 

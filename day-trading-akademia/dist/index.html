@@ -670,6 +670,10 @@
         <label class="toggle-row"><span><strong>Csökkentett mozgás</strong><small>Minimalizálja az animációkat.</small></span><input name="reducedMotion" type="checkbox" /></label>
         <button class="primary-button" type="submit">Beállítások mentése</button>
       </form>
+      <div class="data-actions sync-panel">
+        <h3>Szinkron eszközök között</h3>
+        <div id="sync-panel-body"></div>
+      </div>
       <div class="data-actions">
         <h3>Saját adatmentés</h3>
         <p>A teljes ZIP mentés a haladást, a naplót és a képernyőképeket is tartalmazza. A külön JSON export csak az adatokat menti.</p>
@@ -689,6 +693,19 @@
           <button class="danger-button" id="reset-data" type="button">Minden adat törlése</button>
         </div>
       </div>
+    </dialog>
+
+    <dialog class="modal sync-choice" id="sync-choice" aria-labelledby="sync-choice-title">
+      <form method="dialog">
+        <h2 id="sync-choice-title">Melyik adat maradjon meg?</h2>
+        <p id="sync-choice-text"></p>
+        <p class="fine-print">A másik felülíródik. Ha a felhőben lévőt választod, előtte letöltjük az eszközön lévő adataidat ZIP-mentésként, hogy semmi ne vesszen el.</p>
+        <div class="button-row">
+          <button class="primary-button" value="remote">A felhőben lévő</button>
+          <button class="secondary-button" value="local">Az ezen az eszközön lévő</button>
+          <button class="text-button" value="cancel">Mégse</button>
+        </div>
+      </form>
     </dialog>
 
     <div class="tutorial" id="tutorial" hidden>

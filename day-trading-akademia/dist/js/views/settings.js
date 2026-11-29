@@ -6,6 +6,7 @@ import { exportBackup, exportJSON } from "../features/backup.js";
 import { readBackupArchive } from "../features/backup-format.js";
 import { clearAttachments, replaceAttachments } from "../features/attachments.js";
 import { startTutorial } from "../features/tutorial.js";
+import { syncState, stopSync } from "../sync/engine.js";
 import { resetQuiz } from "./quiz.js";
 import { resetReview } from "./review.js";
 import { resetExam } from "./exam.js";
@@ -77,7 +78,11 @@ async function importFile(event) {
 }
 
 function reset() {
-  if (!confirm("Ez törli a helyi haladást, jegyzeteket, kvízeket, naplót és a képernyőképeket. Exportált mentés nélkül nem vonható vissza. Biztosan folytatod?")) return;
+  const synced = syncState().signedIn;
+  const cloud = synced ? " A felhőben lévő mentés megmarad: a szinkron kikapcsol, és újra bejelentkezve visszatölthető." : " Exportált mentés nélkül nem vonható vissza.";
+  if (!confirm(`Ez törli ezen az eszközön a haladást, jegyzeteket, kvízeket, naplót és a képernyőképeket.${cloud} Biztosan folytatod?`)) return;
+  // A törlés csak erre az eszközre vonatkozik: előbb leválunk a felhőről, különben az üres állapot felülírná.
+  if (synced) stopSync();
   clearAttachments().catch(() => {});
   swapState(createDefaultState(), "Adatok törölve");
   showToast("A helyi adatok törölve.");

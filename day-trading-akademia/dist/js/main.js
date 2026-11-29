@@ -29,13 +29,13 @@ import { initTerms } from "./features/terms.js";
 import { initTutorial } from "./features/tutorial.js";
 import { initPWA } from "./features/pwa.js";
 import { initWebMCP } from "./features/webmcp.js";
-import { initThemeLab } from "./features/theme-lab.js";
+import { initThemeToggle } from "./features/theme-toggle.js";
 
 initTabs();
 initRouter();
 [
   initOverview, initRoadmap, initReadiness, initLibrary, initLesson, initLessonFlow, initLessonDrawer, initQuiz, initReview, initLabs,
-  initExam, initMistakes, initJournal, initQuestions, initStats, initWeeklyReview, initRulebook, initPrecheck, initSettings, initThemeLab, initStudyTime, initSearch, initTerms, initTutorial,
+  initExam, initMistakes, initJournal, initQuestions, initStats, initWeeklyReview, initRulebook, initPrecheck, initSettings, initThemeToggle, initStudyTime, initSearch, initTerms, initTutorial,
 ].forEach((init) => init());
 
 refresh();

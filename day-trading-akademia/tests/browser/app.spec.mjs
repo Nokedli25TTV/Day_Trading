@@ -47,6 +47,15 @@ test("a nézet nem lóg túl, és a sötét téma kapcsolható", async ({ page }
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+
+  // A menüsor gyors témaváltója visszavált világosra, és el is menti.
+  const toggle = page.locator("[data-theme-toggle]:visible");
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("tradecraft-academy-qa-v1")).settings.theme);
+  expect(saved).toBe("light");
   expect(errors).toEqual([]);
 });
 

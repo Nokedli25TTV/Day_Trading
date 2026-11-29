@@ -1,7 +1,7 @@
 // Áttekintés: következő lecke, mai menet, heti terv, a hat hónap csíkja és az állapotlista.
 import { DATA } from "../../data.js";
 import { state, onRender, getStreak } from "../store.js";
-import { allLessons, TOTAL_WEEKS, getNextLesson, getRecentLesson, getCompletedCount, getModuleStats, isLessonComplete, ticksHTML, lessonRowHTML, getSchedule, getWeekProgress, weekRangeLabel } from "../lessons.js";
+import { allLessons, TOTAL_WEEKS, getNextLesson, getRecentLesson, getOverdueLessons, getCompletedCount, getModuleStats, isLessonComplete, ticksHTML, lessonRowHTML, getSchedule, getWeekProgress, weekRangeLabel } from "../lessons.js";
 import { dueCount, reviewedToday } from "../review-deck.js";
 import { journalStats } from "../logic/calc.js";
 import { $, setText, setMeter, escapeHTML, formatNumber, isToday, shortDate } from "../util.js";
@@ -24,10 +24,18 @@ function renderWeek() {
       ? `${remaining.length} lecke van még hátra. A tempó a tiéd: a beállításokban új kezdőnapot is megadhatsz.`
       : "Minden lecke kész. Most a gyakorlás és a heti review számít.";
   } else {
-    status = progress.behind ? `${progress.behind} lecke maradt el a korábbi hetekből. Előbb azokat pótold: a sorrend számít.`
-      : progress.left ? `${progress.left} lecke van hátra erre a hétre.`
+    // Az elmaradás külön, összecsukott sávban van: itt csak az aktuális hét fókusza.
+    status = progress.left ? `${progress.left} lecke van hátra erre a hétre.`
+      : progress.behind ? "Az e heti leckék készen vannak."
       : progress.ahead ? `A heti leckék készen vannak, és ${progress.ahead} leckével előrébb jársz a tervnél.`
       : "A heti leckék készen vannak. Marad idő ismétlésre és replayre.";
+  }
+  const overdue = getOverdueLessons();
+  const behind = $("#week-behind");
+  behind.hidden = !overdue.length;
+  if (overdue.length) {
+    setText("#week-behind-title", `${overdue.length} elmaradt lecke pótlása`);
+    $("#week-behind-lessons").innerHTML = overdue.map((lesson) => lessonRowHTML(lesson)).join("");
   }
   setText("#week-range", range);
   setText("#week-status", status);
@@ -56,7 +64,8 @@ function renderOverview() {
   continueButton.textContent = allDone ? "Lecke átismétlése" : state.progress[next.id] ? "Tanulás folytatása" : "Lecke megkezdése";
 
   const due = dueCount();
-  setText("#overall-count", `${completed} / ${allLessons.length}`);
+  setText("#stat-percent", `${percent}%`);
+  setText("#overall-count", `${completed} / ${allLessons.length} lecke`);
   setText("#nav-progress-copy", `${completed} / ${allLessons.length} lecke · ${percent}%`);
   setMeter("#nav-progress-bar", completed / allLessons.length);
   setText("#stat-streak", String(getStreak()));

@@ -12,6 +12,12 @@ export function weekRange(startKey, fromWeek, toWeek = fromWeek) {
 }
 
 // lessons: [{ week, complete }]
+// A korábbi hetek még nem teljesített leckéi a terv sorrendjében. A terv vége után nincs „elmaradás”.
+export function overdueLessons(lessons, schedule, totalWeeks) {
+  if (!schedule.started || schedule.week > totalWeeks) return [];
+  return lessons.filter((lesson) => lesson.week < schedule.week && !lesson.complete);
+}
+
 export function weekProgress(lessons, schedule, totalWeeks) {
   const remaining = lessons.filter((lesson) => !lesson.complete).length;
   if (!schedule.started) return { phase: "not-started", remaining, behind: 0, ahead: 0, left: 0 };

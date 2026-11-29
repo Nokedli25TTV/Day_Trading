@@ -125,8 +125,7 @@ A képernyőképek a teljes ZIP mentésben benne vannak; a külön JSON export c
 
 ### CSS betöltési sorrend
 
-`tokens → theme-lab → base → layout → components → overview → lessons → lesson-flow → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
-A `theme-lab.css` ideiglenes (lásd a 2. kört a Történetben).
+`tokens → base → layout → components → overview → lessons → lesson-flow → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
 A médialekérdezések a `responsive.css`-be (vagy a `features.css` végére) kerülnek: ha korábbi fájlba
 teszed őket, a később betöltött alapszabály felülírja, és telefonon szétesik az elrendezés.
 
@@ -150,8 +149,10 @@ teszed őket, a később betöltött alapszabály felülírja, és telefonon sz�
 
 Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési terminál”.
 
-- **Színek:** világos, levegős kék-papír alap és lágyabb „szürkület” mód, OKLCH tokenekkel a `css/tokens.css`-ben. A sötét értékek kétszer szerepelnek
-  (`prefers-color-scheme` és `[data-theme="dark"]`): mindkettőt módosítsd.
+- **Színek:** világos, levegős kék-papír alap és semleges „Grafit” sötét mód (kékes árnyalat nélküli szürke,
+  indigó kiemelés), OKLCH tokenekkel a `css/tokens.css`-ben. A Grafitot a felhasználó választotta hat változat közül
+  (2026-11-29). A sötét értékek kétszer szerepelnek (`prefers-color-scheme` és `[data-theme="dark"]`): mindkettőt
+  módosítsd. A menüsor gyors témaváltója (`js/features/theme-toggle.js`) a `settings.theme` értéket írja.
 - **A zöld és a piros jelentést hordoz** (helyes/hibás, bid/ask, nyerő/vesztő R). Díszítésre és
   haladásjelzésre a kék (`--accent`) való.
 - **Diagramok:** `--series-1..3` a dataviz referencia-palettából, a saját felületeinken ellenőrizve
@@ -199,10 +200,11 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
   és „Következő lecke”. A review a leckéhez mentődik, nem a kereskedési naplóba, így nem zárja az ellenőrzőlista.
   Modul-oldalsáv pipákkal (asztalon oldalt, telefonon a lecke tetején lenyitható). A leckekvíz hibái a hibafüzetbe
   és az ismétlésbe kerülnek; a „Legjobb kvízeredmény” csak a teljes tudáspróbát számolja. 70 egységteszt és 14 böngészőteszt.
-- **Következő tervezett körök:** (2) gyors témaváltó, mélyebb sötét mód, tömörebb áttekintés; döntés kell arról,
-  hogy a papír alap marad-e. A döntéshez ideiglenes témapróba fut: `?temak=1` címmel lebegő választó jelenik meg
-  (`js/features/theme-lab.js`, `css/theme-lab.css`) hat változattal: Papír, Krém papír, Szürkület, Éjkék, Terminál,
-  Grafit. A mentett beállítást nem módosítja. A döntés után a nyertes a `tokens.css`-be kerül, a témapróba törlendő. (3) Szinkron Firebase-zel: a felhasználónak kell projektet létrehoznia; a képernyőképek
+- **9. kör (2026-11-29):** a sötét mód Grafit lett (egy ideiglenes, élő témapróbán választva hat változatból),
+  gyors témaváltó a menüsorban (asztalon és telefonon). Áttekintés: az „Állapot” 2×2 tömör szám (teljesítés,
+  sorozat, legjobb kvíz, esedékes ismétlés), a többi a „Továbbiak” alatt; az elmaradt leckék összecsukható sávba
+  kerültek, alattuk csak az aktuális hét. 72 egységteszt és 14 böngészőteszt.
+- **Következő tervezett kör:** szinkron Firebase-zel. A felhasználónak kell projektet létrehoznia; a képernyőképek
   helyben maradnak, mert a Firestore-dokumentum legfeljebb 1 MB.
 
 ### Nyitott ötletek

@@ -4,7 +4,7 @@ import { CONTENT } from "../content/index.js";
 import { state, commit, recordActivity } from "./store.js";
 import { showToast } from "./toast.js";
 import { escapeHTML, localDateKey, shortDate } from "./util.js";
-import { scheduleFor, weekRange, weekProgress } from "./logic/schedule.js";
+import { scheduleFor, weekRange, weekProgress, overdueLessons } from "./logic/schedule.js";
 
 export const allLessons = DATA.modules.flatMap((module) =>
   module.lessons.map((lesson) => ({
@@ -86,6 +86,12 @@ export function weekRangeLabel(fromWeek, toWeek = fromWeek) {
 
 export const getWeekProgress = () => weekProgress(
   allLessons.map((lesson) => ({ week: lesson.week, complete: isLessonComplete(lesson.id) })),
+  getSchedule(),
+  TOTAL_WEEKS,
+);
+
+export const getOverdueLessons = () => overdueLessons(
+  allLessons.map((lesson) => ({ ...lesson, complete: isLessonComplete(lesson.id) })),
   getSchedule(),
   TOTAL_WEEKS,
 );

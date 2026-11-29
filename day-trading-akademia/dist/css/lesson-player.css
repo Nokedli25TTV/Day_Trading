@@ -1,0 +1,58 @@
+/* ---------- Lecke-lejátszó: oldalanként, felül folyamatsáv, alul Vissza/Következő ---------- */
+
+/* Lecke közben a főmenü és a fejléc helyén a lejátszó saját sávjai állnak. */
+:root[data-view="lecke"] .navbar,
+:root[data-view="lecke"] .topbar { display: none; }
+:root[data-view="lecke"] .main-content { padding-top: 0.75rem; padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+
+.lesson-player { width: min(52rem, 100%); margin: 0 auto; }
+
+.player-bar { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem; border: 1px solid var(--glass-border); border-radius: 18px; background: var(--glass); box-shadow: var(--glass-shadow); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.player-top { position: sticky; top: 10px; z-index: 30; }
+.player-bottom { position: fixed; z-index: 30; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); width: min(52rem, calc(100% - 2rem)); transform: translateX(-50%); }
+.player-bottom .primary-button { flex: 1; }
+.player-bottom .secondary-button:disabled { opacity: 0.45; cursor: default; }
+
+.player-progress { flex: 1; min-width: 0; padding: 0 0.35rem; }
+.player-progress .meter { margin: 0 0 0.35rem; }
+.player-progress p { overflow: hidden; color: var(--text-2); font-size: 0.8125rem; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.player-progress strong { margin-right: 0.3rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.player-tool { gap: 0.4rem; }
+.player-tool svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Jelvény a kártya fölött: milyen oldal ez, melyik leckében. */
+.player-path { display: flex; align-items: center; gap: 0.6rem; width: fit-content; max-width: 100%; margin: 1.25rem auto 1rem; padding: 0.4rem 1rem 0.4rem 0.45rem; border: 1px solid var(--active-line); border-radius: 999px; background: var(--active-bg); }
+.player-path__icon { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.player-path__icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.player-path > span:last-child { min-width: 0; }
+.player-path small { display: block; color: var(--accent); font-size: 0.75rem; font-weight: 650; }
+.player-path strong { display: block; overflow: hidden; font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.player-card.lesson-article { max-width: none; padding: 1.75rem 2rem 2rem; border: 1px solid var(--card-line); border-radius: 22px; background: var(--surface); box-shadow: var(--button-shadow); }
+.player-card:focus { outline: none; }
+.lesson-page > :first-child, .lesson-page > .worked:first-child h2 { margin-top: 0; }
+.lesson-page h2 + .lesson-body { margin-top: 0.75rem; }
+.lesson-page > .lesson-meta + h2 { margin-top: 0.5rem; font-size: 1.625rem; letter-spacing: -0.02em; }
+/* Csak lapozáskor animál (a lejátszó teszi rá az osztályt), újrarajzoláskor nem villan. */
+.lesson-page.is-entering { animation: page-in 220ms var(--ease-out); }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* A lecke vége ugyanebben a kártyában van, ezért nem kap külön keretet. */
+.player-card .lesson-flow { margin-top: 0; padding: 0; border: 0; background: transparent; }
+
+/* Felugró panelek: jegyzet, tartalom, a modul leckéi. */
+.sheet { width: min(30rem, calc(100% - 2rem)); }
+.sheet-label { display: block; margin-bottom: 0.4rem; font-weight: 650; }
+.sheet textarea { min-height: 11rem; }
+.sheet-actions { margin-top: 1rem; }
+.toc-list { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.toc-item { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); align-items: center; gap: 0.7rem; width: 100%; padding: 0.55rem 0.6rem; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.toc-item.is-current { border-color: var(--active-line); background: var(--active-bg); }
+.toc-item__num { display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--sunken); color: var(--text-2); font-size: 0.8125rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.toc-item.is-current .toc-item__num { background: var(--accent-fill); color: var(--on-accent-fill); }
+.toc-item__text { font-weight: 600; line-height: 1.35; }
+.toc-item__text small { display: block; color: var(--text-3); font-size: 0.75rem; font-weight: 600; }
+
+@media (hover: hover) {
+  .toc-item:hover:not(.is-current) { background: var(--hover); }
+}

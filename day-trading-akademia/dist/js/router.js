@@ -42,6 +42,8 @@ export function showView(view, options = {}) {
   if (!views[view] || (view === "lecke" && !options.title)) view = "attekintes";
   leaveListeners.forEach((listener) => listener(currentView, view));
   currentView = view;
+  // A CSS ehhez igazodik: lecke közben a főmenü és a fejléc helyén a lejátszó sávjai állnak.
+  document.documentElement.dataset.view = view;
   const navView = options.nav || view;
 
   $$(".app-view").forEach((section) => {

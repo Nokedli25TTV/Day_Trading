@@ -10,6 +10,7 @@ import { initLibrary } from "./views/library.js";
 import { initLesson } from "./views/lesson.js";
 import { initLessonFlow } from "./views/lesson-flow.js";
 import { initLessonDrawer } from "./views/lesson-drawer.js";
+import { initLessonPlayer } from "./views/lesson-player.js";
 import { initQuiz } from "./views/quiz.js";
 import { initExam } from "./views/exam.js";
 import { initMistakes } from "./views/mistakes.js";
@@ -35,7 +36,7 @@ import { initSync } from "./features/sync.js";
 initTabs();
 initRouter();
 [
-  initOverview, initRoadmap, initReadiness, initLibrary, initLesson, initLessonFlow, initLessonDrawer, initQuiz, initReview, initLabs,
+  initOverview, initRoadmap, initReadiness, initLibrary, initLesson, initLessonPlayer, initLessonFlow, initLessonDrawer, initQuiz, initReview, initLabs,
   initExam, initMistakes, initJournal, initQuestions, initStats, initWeeklyReview, initRulebook, initPrecheck, initSettings, initThemeToggle, initStudyTime, initSearch, initTerms, initTutorial,
 ].forEach((init) => init());
 

@@ -151,7 +151,6 @@
   .back-link:hover { color: var(--accent); }
 }
 
-.lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 3.5rem; align-items: start; }
 .lesson-article { max-width: 68ch; }
 .lesson-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.6rem; color: var(--text-3); font-size: 0.875rem; }
 .lesson-meta span + span::before { content: "·"; margin-right: 0.6rem; color: var(--text-3); }
@@ -221,19 +220,4 @@
 .self-check details[open] summary::after { content: "Elrejtés"; color: var(--text-3); }
 .self-check details p { padding: 0 0.25rem 0.95rem; color: var(--text-2); font-size: 1.0625rem; line-height: 1.6; }
 
-.lesson-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
-.lesson-pager__link { display: grid; gap: 0.15rem; padding: 0.4rem 0; border: 0; border-radius: var(--radius-sm); background: transparent; text-align: left; }
-.lesson-pager__link--next { grid-column: 2; text-align: right; }
-.lesson-pager__link[hidden] { display: none; }
-.lesson-pager__link small { color: var(--text-3); font-size: 0.8125rem; font-weight: 550; }
-.lesson-pager__link span { font-size: 0.9375rem; font-weight: 600; }
-@media (hover: hover) and (pointer: fine) {
-  .lesson-pager__link:hover span { color: var(--accent); }
-}
-
-.lesson-side { position: sticky; top: 5.25rem; display: grid; gap: 0.5rem; }
-.lesson-side label { color: var(--text); font-size: 1rem; font-weight: 650; }
-.lesson-side textarea { min-height: 220px; }
 .autosave-copy { color: var(--text-3); font-size: 0.8125rem; }
-.lesson-side .primary-button,
-.lesson-side .secondary-button { margin-top: 0.75rem; }

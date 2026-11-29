@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="./css/overview.css" />
     <link rel="stylesheet" href="./css/lessons.css" />
     <link rel="stylesheet" href="./css/lesson-flow.css" />
+    <link rel="stylesheet" href="./css/lesson-player.css" />
     <link rel="stylesheet" href="./css/practice.css" />
     <link rel="stylesheet" href="./css/exam.css" />
     <link rel="stylesheet" href="./css/journal.css" />
@@ -302,27 +303,26 @@
           </div>
         </section>
 
-        <section class="app-view" id="view-lecke" data-view="lecke" aria-labelledby="page-title" hidden>
-          <button class="back-link" id="lesson-back" type="button"><span aria-hidden="true">←</span> <span id="lesson-back-label">Tananyag</span></button>
-          <details class="module-drawer module-drawer--top" id="lesson-module-top"></details>
-          <div class="lesson-layout">
-            <article class="lesson-article">
-              <div id="lesson-content"></div>
-              <section class="lesson-flow" id="lesson-flow" aria-label="A lecke vége: leckekvíz és review"></section>
-              <nav class="lesson-pager" aria-label="Leckék közötti lépés">
-                <button class="lesson-pager__link" id="lesson-prev" type="button"><small>Előző</small><span></span></button>
-                <button class="lesson-pager__link lesson-pager__link--next" id="lesson-next" type="button"><small>Következő</small><span></span></button>
-              </nav>
-            </article>
-            <aside class="lesson-side" aria-label="Jegyzet és állapot">
-              <details class="module-drawer" id="lesson-module-side" open></details>
-              <label for="lesson-note">Saját jegyzet</label>
-              <textarea id="lesson-note" rows="8" maxlength="1200" placeholder="Írd le a saját szavaiddal a lényeget…"></textarea>
-              <span class="autosave-copy" id="lesson-note-status">A jegyzet automatikusan mentődik.</span>
-              <button class="primary-button" id="toggle-lesson-complete" type="button">Lecke teljesítése</button>
-              <button class="text-button lesson-lab" id="lesson-lab" type="button" data-view-target="gyakorlas" data-tab="practice:risk" hidden></button>
-            </aside>
-          </div>
+        <section class="app-view lesson-player" id="view-lecke" data-view="lecke" aria-labelledby="player-lesson-title" hidden>
+          <header class="player-bar player-top">
+            <button class="icon-button" id="lesson-back" type="button" aria-label="Lecke bezárása" title="Bezárás (vissza oda, ahonnan jöttél)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+            <div class="player-progress">
+              <div class="meter"><span id="player-meter"></span></div>
+              <p><strong id="player-count">1 / 1</strong> <span id="player-step"></span></p>
+            </div>
+            <button class="secondary-button button-sm player-tool" type="button" data-sheet-open="lesson-notes-sheet" aria-label="Jegyzet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16v3Z"/><path d="m14.5 7.5 3 3"/></svg><span>Jegyzet</span></button>
+            <button class="secondary-button button-sm player-tool" type="button" data-sheet-open="lesson-toc-sheet" aria-label="Tartalom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h10M9 12h10M9 17.5h10M5 6.5h.01M5 12h.01M5 17.5h.01"/></svg><span>Tartalom</span></button>
+          </header>
+          <p class="player-path"><span class="player-path__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 5.5A2 2 0 0 1 6.5 4H12v15H6.5a2 2 0 0 0-2 1.5v-15ZM19.5 5.5A2 2 0 0 0 17.5 4H12v15h5.5a2 2 0 0 1 2 1.5v-15Z"/></svg></span><span><small id="player-kind">Bevezető</small><strong id="player-lesson-title"></strong></span></p>
+          <article class="player-card lesson-article" id="player-card"  tabindex="-1">
+            <div id="lesson-content"></div>
+            <section class="lesson-flow lesson-page" id="lesson-flow" data-page-kind="Lecke vége" data-page-title="Leckekvíz és review" aria-label="A lecke vége: leckekvíz és review" hidden></section>
+          </article>
+          <footer class="player-bar player-bottom">
+            <button class="icon-button" type="button" data-sheet-open="lesson-module-sheet" aria-label="A modul leckéi" title="A modul leckéi"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.5"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.5"/></svg></button>
+            <button class="secondary-button" id="player-prev" type="button">Vissza</button>
+            <button class="primary-button" id="player-next" type="button">Következő</button>
+          </footer>
         </section>
 
         <section class="app-view" id="view-gyakorlas" data-view="gyakorlas" aria-labelledby="page-title" hidden>
@@ -694,6 +694,36 @@
           <button class="danger-button" id="reset-data" type="button">Minden adat törlése</button>
         </div>
       </div>
+    </dialog>
+
+    <dialog class="modal sheet" id="lesson-notes-sheet" aria-labelledby="lesson-notes-sheet-title">
+      <div class="modal-head">
+        <h2 id="lesson-notes-sheet-title">Jegyzet és állapot</h2>
+        <button class="icon-button" type="button" data-close-dialog="lesson-notes-sheet" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <label class="sheet-label" for="lesson-note">Saját jegyzet</label>
+      <textarea id="lesson-note" rows="8" maxlength="1200" placeholder="Írd le a saját szavaiddal a lényeget…"></textarea>
+      <span class="autosave-copy" id="lesson-note-status">A jegyzet automatikusan mentődik.</span>
+      <div class="button-row sheet-actions">
+        <button class="primary-button" id="toggle-lesson-complete" type="button">Lecke teljesítése</button>
+        <button class="secondary-button lesson-lab" id="lesson-lab" type="button" data-view-target="gyakorlas" data-tab="practice:risk" hidden></button>
+      </div>
+    </dialog>
+
+    <dialog class="modal sheet" id="lesson-toc-sheet" aria-labelledby="lesson-toc-sheet-title">
+      <div class="modal-head">
+        <h2 id="lesson-toc-sheet-title">Tartalom</h2>
+        <button class="icon-button" type="button" data-close-dialog="lesson-toc-sheet" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <ol class="toc-list" id="lesson-toc"></ol>
+    </dialog>
+
+    <dialog class="modal sheet" id="lesson-module-sheet" aria-labelledby="lesson-module-sheet-title">
+      <div class="modal-head">
+        <h2 id="lesson-module-sheet-title">A modul leckéi</h2>
+        <button class="icon-button" type="button" data-close-dialog="lesson-module-sheet" aria-label="Bezárás"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="module-drawer" id="lesson-module-list"></div>
     </dialog>
 
     <dialog class="modal sync-choice" id="sync-choice" aria-labelledby="sync-choice-title">

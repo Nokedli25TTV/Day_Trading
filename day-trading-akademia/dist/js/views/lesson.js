@@ -1,10 +1,10 @@
-// Lecke olvasónézet: törzsanyag, ábrák, kattintható fogalmak, saját jegyzet, teljesítés, lapozás.
-import { state, save, refresh, onRender, recordActivity } from "../store.js";
-import { allLessons, getLesson, lessonStatus, isLessonComplete, ensureLessonProgress, toggleLessonComplete, STATUS_LABEL, LESSON_LABS } from "../lessons.js";
-import { showView, getCurrentView, viewTitle, registerRoute, onViewShown, onViewLeave } from "../router.js";
-import { renderDiagrams } from "../diagrams.js";
+// Lecke: a törzsanyag oldalakra bontva (bevezető, magyarázó részek, példa, hibák, összefoglalás, önellenőrzés,
+// gyakorlat), kattintható fogalmak, saját jegyzet és teljesítés. A lapozást a lesson-player.js végzi.
+import { save, refresh, onRender, recordActivity } from "../store.js";
+import { getLesson, lessonStatus, isLessonComplete, ensureLessonProgress, toggleLessonComplete, STATUS_LABEL, LESSON_LABS } from "../lessons.js";
+import { showView, getCurrentView, registerRoute, onViewLeave } from "../router.js";
 import { linkTerms } from "../features/terms.js";
-import { $, setText, escapeHTML, formatInline, debounce } from "../util.js";
+import { $, setText, escapeHTML, formatInline } from "../util.js";
 
 let activeLessonId = null;
 let returnView = "tananyag";
@@ -27,45 +27,57 @@ function blockHTML(block, usedTerms) {
   return paragraphs(block.intro) + tableHTML(block.table) + diagram + list + paragraphs(block.body);
 }
 
+// A lecke oldalai sorrendben. kind: a fejléc jelvénye, title: a tartalomjegyzék és a folyamatsáv felirata.
+// A fogalmak csak első előfordulásukkor lesznek kattinthatók, ezért az oldalak sorrendben, egy közös halmazzal készülnek.
+function lessonPages(lesson) {
+  const usedTerms = new Set();
+  const status = lessonStatus(lesson.id);
+  const pages = [{
+    kind: "Bevezető",
+    title: "Miről szól a lecke",
+    html: `<p class="lesson-meta"><span>${lesson.week}. hét</span><span>${lesson.duration} perc</span><span class="is-${status}">${STATUS_LABEL[status]}</span></p>
+      <h2>${escapeHTML(lesson.title)}</h2><p class="lesson-lead">${escapeHTML(lesson.summary)}</p>`,
+  }];
+  (lesson.sections || []).forEach((section) => pages.push({
+    kind: "Magyarázat", title: section.title, html: `<h2>${escapeHTML(section.title)}</h2><div class="lesson-body">${blockHTML(section, usedTerms)}</div>`,
+  }));
+  if (lesson.example) pages.push({
+    kind: "Kidolgozott példa", title: lesson.example.title,
+    html: `<section class="worked"><p class="worked__label">Kidolgozott példa</p><h2>${escapeHTML(lesson.example.title)}</h2><div class="lesson-body">${blockHTML(lesson.example, usedTerms)}</div></section>`,
+  });
+  if (lesson.mistakes) pages.push({
+    kind: "Tipikus hibák", title: "Amit kerülj", html: `<h2>Tipikus hibák</h2><ul class="mistakes">${lesson.mistakes.map((item) => `<li>${formatInline(item)}</li>`).join("")}</ul>`,
+  });
+  pages.push({
+    kind: "Összefoglalás", title: lesson.sections ? "A lényeg" : "Kulcsgondolatok",
+    html: `<h2>${lesson.sections ? "Összefoglalás" : "Kulcsgondolatok"}</h2><ol class="key-points">${lesson.keyPoints.map((point) => `<li><span>${escapeHTML(point)}</span></li>`).join("")}</ol>`,
+  });
+  if (lesson.check) pages.push({
+    kind: "Önellenőrzés", title: "Ellenőrizd magad",
+    html: `<h2>Ellenőrizd magad</h2><div class="self-check">${lesson.check.map((item) => `<details><summary>${escapeHTML(item.q)}</summary><p>${formatInline(item.a)}</p></details>`).join("")}</div>`,
+  });
+  pages.push({
+    kind: "Gyakorlat", title: "Saját feladat",
+    html: `<section class="exercise"><h2>Gyakorlat</h2><p>${escapeHTML(lesson.exercise)}</p></section><p class="source-tag">Forrás a saját anyagodból: ${escapeHTML(lesson.sourceTag)}</p>`,
+  });
+  return pages;
+}
+
 function renderLesson() {
   const lesson = getLesson(activeLessonId);
   if (!lesson) return;
-  const status = lessonStatus(lesson.id);
-  const usedTerms = new Set();
-  $("#lesson-content").innerHTML = `<p class="lesson-meta"><span>${lesson.week}. hét</span><span>${lesson.duration} perc</span><span class="is-${status}">${STATUS_LABEL[status]}</span></p>
-    <p class="lesson-lead">${escapeHTML(lesson.summary)}</p>
-    <div class="lesson-body">
-      ${(lesson.sections || []).map((section) => `<h2>${escapeHTML(section.title)}</h2>${blockHTML(section, usedTerms)}`).join("")}
-      ${lesson.example ? `<section class="worked"><p class="worked__label">Kidolgozott példa</p><h2>${escapeHTML(lesson.example.title)}</h2>${blockHTML(lesson.example, usedTerms)}</section>` : ""}
-    </div>
-    ${lesson.mistakes ? `<h2>Tipikus hibák</h2><ul class="mistakes">${lesson.mistakes.map((item) => `<li>${formatInline(item)}</li>`).join("")}</ul>` : ""}
-    <h2>${lesson.sections ? "Összefoglalás" : "Kulcsgondolatok"}</h2>
-    <ol class="key-points">${lesson.keyPoints.map((point) => `<li><span>${escapeHTML(point)}</span></li>`).join("")}</ol>
-    ${lesson.check ? `<h2>Ellenőrizd magad</h2><div class="self-check">${lesson.check.map((item) => `<details><summary>${escapeHTML(item.q)}</summary><p>${formatInline(item.a)}</p></details>`).join("")}</div>` : ""}
-    <section class="exercise"><h2>Gyakorlat</h2><p>${escapeHTML(lesson.exercise)}</p></section>
-    <p class="source-tag">Forrás a saját anyagodból: ${escapeHTML(lesson.sourceTag)}</p>`;
-
-  const index = allLessons.indexOf(lesson);
-  [["#lesson-prev", allLessons[index - 1]], ["#lesson-next", allLessons[index + 1]]].forEach(([selector, target]) => {
-    const button = $(selector);
-    button.hidden = !target;
-    if (!target) { delete button.dataset.openLesson; return; }
-    button.dataset.openLesson = target.id;
-    button.querySelector("span").textContent = target.title;
-  });
+  $("#lesson-content").innerHTML = lessonPages(lesson).map((page) => `<section class="lesson-page" data-page-kind="${escapeHTML(page.kind)}" data-page-title="${escapeHTML(page.title)}" hidden>${page.html}</section>`).join("");
 
   const lab = LESSON_LABS[lesson.id];
   const labLink = $("#lesson-lab");
   labLink.hidden = !lab;
   if (lab) { labLink.dataset.tab = `practice:${lab[0]}`; labLink.textContent = `Kipróbálom: ${lab[1]}`; }
 
-  setText("#lesson-back-label", viewTitle(returnView));
   const complete = isLessonComplete(lesson.id);
   const button = $("#toggle-lesson-complete");
   button.textContent = complete ? "Visszajelölés folyamatbanra" : "Lecke teljesítése";
   button.classList.toggle("secondary-button", complete);
   button.classList.toggle("primary-button", !complete);
-  if (getCurrentView() === "lecke") renderDiagrams($("#lesson-content"));
 }
 
 function flushNote() {
@@ -94,19 +106,19 @@ export function openLesson(id, updateHash = true) {
   return true;
 }
 
+export const closeLesson = () => showView(returnView);
+
 export function initLesson() {
   registerRoute("lecke/", (id, updateHash) => openLesson(id, updateHash));
   onRender(renderLesson);
   onViewLeave(flushNote);
-  onViewShown((view) => { if (view === "lecke") renderDiagrams($("#lesson-content")); });
   window.addEventListener("pagehide", flushNote);
-  window.addEventListener("resize", debounce(() => { if (getCurrentView() === "lecke") renderDiagrams($("#lesson-content")); }, 150));
 
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-open-lesson]");
     if (button) openLesson(button.dataset.openLesson);
   });
-  $("#lesson-back").addEventListener("click", () => showView(returnView));
+  $("#lesson-back").addEventListener("click", closeLesson);
   $("#toggle-lesson-complete").addEventListener("click", () => activeLessonId && toggleLessonComplete(activeLessonId));
   $("#lesson-note").addEventListener("input", (event) => {
     if (!activeLessonId) return;

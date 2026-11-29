@@ -100,8 +100,18 @@ test("az első indításos bemutató kiemel és továbblép", async ({ page }) =
 test("a lecke végéről kvízen és review-n át a következő leckére jut", async ({ page }) => {
   const errors = await openApp(page);
   await page.evaluate(() => { location.hash = "#lecke/delta-cvd"; });
-  await expect(page.locator("#page-title")).toHaveText(/Delta/);
+  await expect(page.locator("#player-lesson-title")).toHaveText(/Delta/);
+  await expect(page.locator(".navbar")).toBeHidden();
+
+  // Lapozás: egy oldal látszik egyszerre, a Következő lép, az utolsó oldal a lecke végi menet.
+  await expect(page.locator("#player-count")).toHaveText(/^1 \/ \d+$/);
+  await expect(page.locator(".lesson-page:visible")).toHaveCount(1);
+  await page.locator("#player-next").click();
+  await expect(page.locator("#player-count")).toHaveText(/^2 \//);
+  await page.locator('[data-sheet-open="lesson-toc-sheet"]').click();
+  await page.locator("#lesson-toc [data-page-jump]").last().click();
   const flow = page.locator("#lesson-flow");
+  await expect(flow).toBeVisible();
   await flow.locator('[data-flow="quiz"]').click();
   const topline = await flow.locator(".exam-topline span").first().textContent();
   const total = Number(topline.match(/\/ (\d+)/)[1]);
@@ -125,17 +135,23 @@ test("a lecke végéről kvízen és review-n át a következő leckére jut", a
 
   await flow.locator('[data-flow="next"]').click();
   await expect(page).toHaveURL(/#lecke\/footprint$/);
-  await expect(flow.locator('[data-flow="quiz"]')).toBeVisible();
+  await expect(page.locator("#player-count")).toHaveText(/^1 \//);
 
-  // A modul leckéi asztalon oldalt, telefonon a lecke tetején lenyitva látszanak.
-  const drawer = page.locator(".module-drawer:visible");
-  await expect(drawer).toHaveCount(1);
-  if (!(await drawer.evaluate((element) => element.open))) await drawer.locator("summary").click();
+  // A modul leckéi az alsó sáv rács gombjával nyíló panelben.
+  await page.locator('[data-sheet-open="lesson-module-sheet"]').click();
+  const drawer = page.locator("#lesson-module-list");
+  await expect(drawer).toBeVisible();
   await expect(drawer.locator('[aria-current="page"]')).toContainText("Footprint");
   await expect(drawer.locator(".is-done")).toContainText("Delta");
   await drawer.locator('[data-open-lesson="delta-cvd"]').click();
   await expect(page).toHaveURL(/#lecke\/delta-cvd$/);
+  await expect(page.locator("#lesson-module-sheet")).toBeHidden();
+  await page.locator("#player-card").focus();
+  await page.keyboard.press("End");
+  await expect(flow).toBeVisible();
   await expect(flow).toContainText("A delta a kezdeményezőt mutatja");
+  await page.locator("#lesson-back").click();
+  await expect(page.locator(".navbar")).toBeVisible();
   const widths = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth }));
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
   expect(errors).toEqual([]);

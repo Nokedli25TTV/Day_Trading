@@ -8,6 +8,7 @@ import { showView } from "../router.js";
 import { lessonQuizItems, lessonQuizCount, lessonQuizResult, saveLessonReview, reviewsFor, todaysReview, REVIEW_MAX_LENGTH } from "../logic/lesson-flow.js";
 import { recordMistake, setMistakeResolved } from "../logic/mistakes.js";
 import { getActiveLessonId, openLesson } from "./lesson.js";
+import { showLastPage } from "./lesson-player.js";
 import { $, escapeHTML, formatInline, uid, localDateKey, addDays, formatDate } from "../util.js";
 
 let flow = { lessonId: null, stage: "start", draft: null };
@@ -184,6 +185,7 @@ function openReview(lessonId) {
   if (!openLesson(lessonId)) return;
   flow = { lessonId, stage: "review", draft: null, result: null };
   render();
+  showLastPage();
   bringIntoView("textarea");
 }
 

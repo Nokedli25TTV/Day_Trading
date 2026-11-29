@@ -86,7 +86,7 @@ sort tölt be; a többi modul importtal kapcsolódik.
 | `js/router.js`, `js/tabs.js` | Nézetváltás hash-sel; fülek `data-tab="csoport:név"` / `data-panel` párokkal. |
 | `js/lessons.js`, `js/review-deck.js`, `js/labels.js`, `js/util.js` | Közös modell és segédfüggvények. |
 | `js/logic/` | **Tiszta számolás**, DOM és állapot nélkül, tesztekkel: `calc`, `dates`, `schedule`, `review`, `exam`, `mistakes`, `readiness`, `rulebook`, `search`, `lesson-flow`, `sync`. |
-| `js/views/` | Egy nézet vagy fül = egy modul (`overview`, `roadmap`, `library`, `lesson`, `lesson-flow`, `lesson-drawer`, `quiz`, `exam`, `mistakes`, `review`, `labs`, `journal`, `readiness`, `settings` stb.). |
+| `js/views/` | Egy nézet vagy fül = egy modul (`overview`, `roadmap`, `library`, `lesson`, `lesson-player`, `lesson-flow`, `lesson-drawer`, `quiz`, `exam`, `mistakes`, `review`, `labs`, `journal`, `readiness`, `settings` stb.). |
 | `js/features/` | Nézetfüggetlen funkciók (`backup`, `attachments`, `idb`, `search`, `terms`, `tutorial`, `study-time`, `pwa`, `webmcp`, `theme-toggle`, `sync`). |
 | `js/sync/` | Felhős szinkron: `firebase-config.js` (nyilvános webes beállítás), `firebase.js` (SDK és hálózat), `engine.js` (a menet). |
 | `js/lock/` | A nyilvános kiadás belépése: `crypto.js` (böngészőben és Node-ban is fut), `unlock.js`. Helyben nem töltődik be. |
@@ -110,7 +110,8 @@ Egyetlen objektum a `localStorage`-ben (`tradecraft-academy-v1`). Alakját a `cr
 a `store.js`-ben; régi és importált mentést a `normalizeState()` egészít ki. **Új mezőt mindig mindkettőbe
 vegyél fel**, különben a meglévő felhasználói adat eltörik.
 
-Mezők: `profile` (napi cél, `dailyLimitR`, `startDate`, `lastExportAt`), `progress[leckeId]`, `quizAttempts`,
+Mezők: `profile` (napi cél, `dailyLimitR`, `startDate`, `lastExportAt`), `progress[leckeId]` (benne `page`: a lejátszó
+utoljára nézett oldala), `quizAttempts`,
 `moduleExams`, `mistakes[kérdésId]`, `journalEntries` (benne `brokenRules[]`), `lessonReviews` (egy mondatos review
 leckénként, naponta egy), `questions`, `reviews[kártyaId]`,
 `studyLog[nap]`, `weeklyReviews`, `readiness[kulcs]`, `mocks`, `rulebook` (`rules`, `ifThen`, `checklist`),
@@ -143,7 +144,7 @@ A képernyőképek a teljes ZIP mentésben benne vannak; a külön JSON export c
 
 ### CSS betöltési sorrend
 
-`tokens → base → layout → components → overview → lessons → lesson-flow → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
+`tokens → base → layout → components → overview → lessons → lesson-flow → lesson-player → practice → exam → journal → features → lock → rulebook → tutorial → responsive`.
 A médialekérdezések a `responsive.css`-be (vagy a `features.css` végére) kerülnek: ha korábbi fájlba
 teszed őket, a később betöltött alapszabály felülírja, és telefonon szétesik az elrendezés.
 
@@ -185,6 +186,12 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
   másodlagos (`.secondary-button`, felület + keret, rámutatásra világosodik). Kártyákban és sorokban `.button-sm`.
   Kattintható műveletet ne jelölj sima színes szöveggel: az ál-link gomb volt a „drótváz” érzet fő oka.
 - **Navigáció:** lebegő üveg kapszula (felül, telefonon alul); az aktív elem jelölője `clip-path`-szal csúszik.
+- **Lecke-lejátszó:** a lecke oldalanként jelenik meg (bevezető, magyarázó részek egyenként, példa, hibák, összefoglalás,
+  önellenőrzés, gyakorlat, végül a leckekvíz és review), hogy ne kelljen hosszan görgetni. Felül üveg sáv (bezárás,
+  folyamatsáv „2 / 12 · oldalcím”, Jegyzet, Tartalom), alul rögzített sáv (a modul leckéi, Vissza, Következő).
+  Lecke közben a főmenü és a fejléc rejtve van (`:root[data-view="lecke"]`, a router állítja). Lapozás: gombok, ← → Home End,
+  telefonon oldalra húzás. Befejezetlen leckénél a mentett oldalon folytatja. A jegyzet, a tartalom és a modul leckéi
+  felugró panelek (`.sheet`). Új tartalomblokk-típusnál a `lessonPages()` (`js/views/lesson.js`) dönti el, melyik oldalra kerül.
 - **Tipográfia:** Instrument Sans, rögzített rem skála. Számoszlopokban `tabular-nums`.
 - **Mozgás:** 150–280 ms, `--ease-out`, csak `transform`, `opacity` és `clip-path`.
 - **Szöveg:** nincs hosszú gondolatjel (—), nincs nagybetűs címkézés, nincs ismételt címsor.
@@ -234,6 +241,9 @@ Papír + kék tinta: nyugodt tanulófelület, szándékosan nem „kereskedési 
   kártyák a Mai menetnek, az Állapotnak és a naptárnak, kiemelt aktív lépés kategóriajelvényekkel, valódi gombok
   (kitöltött, másodlagos, kicsi), színátmenetes Hero jelvényes modulcímkével. Fejlécgomb a szinkron bejelentkezéshez,
   és a service worker mindig friss fájlt kér (`no-cache`).
+- **12. kör (2026-11-29):** lecke-lejátszó egy mintakép alapján: a lecke oldalakra bontva, felső folyamatsávval és
+  alsó Vissza/Következő sávval, tartalomjegyzékkel, jegyzet- és modulpanellel, billentyűs és húzásos lapozással,
+  a megkezdett lecke a mentett oldalon folytatódik. A régi kétoszlopos leckeelrendezés megszűnt. 85 egységteszt és 14 böngészőteszt.
 
 ### Nyitott ötletek
 

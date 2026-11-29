@@ -118,7 +118,7 @@ leckénként, naponta egy), `questions`, `reviews[kártyaId]`,
 
 ### Felhős szinkron (Firebase)
 
-- Firebase-projekt: `trading101` (Spark, ingyenes). Google-bejelentkezés, Firestore. Az adat helye
+- Firebase-projekt: `trading101-96cf2` (Spark, ingyenes; engedélyezett domainek: localhost, nokedli25ttv.github.io). Google-bejelentkezés, Firestore. Az adat helye
   `users/{uid}/areas/{terület}`, területenként egy dokumentum JSON-szövegként (`json`, `hash`, `clientTime`).
 - A területeket a `js/logic/sync.js` `SYNC_AREAS` sorolja fel. **Új állapotmezőt ide is vegyél fel** (teszt ellenőrzi).
   A `settings` (megjelenés) és a profil `updatedAt`/`lastExportAt` mezője eszközönként külön marad; a képernyőképek

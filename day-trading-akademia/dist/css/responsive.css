@@ -112,6 +112,13 @@
   .block-head__aside { white-space: normal; }
 }
 
+/* Telefonon a szinkron gombja ikon a fejléc többi gombja mellett; a felirat a képernyőolvasónak megmarad. */
+@media (max-width: 860px) {
+  .sync-cta { justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: var(--radius-sm); }
+  .sync-cta svg { width: 20px; height: 20px; }
+  .sync-cta span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
 /* Lecke végi menet és modul-oldalsáv: egy hasábnál a modul leckéi a lecke tetejére kerülnek. */
 @media (max-width: 1180px) {
   .lesson-side { max-height: none; overflow: visible; padding: 0; }

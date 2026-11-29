@@ -5,6 +5,8 @@ import { FIREBASE_CONFIG } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.3.0";
 let ready = null;
+// A betöltött SDK: ha megvan, a bejelentkező ablak várakozás nélkül nyílik, így a böngésző nem tiltja le.
+let loaded = null;
 
 export const syncConfigured = () => Boolean(FIREBASE_CONFIG?.apiKey && FIREBASE_CONFIG?.projectId && FIREBASE_CONFIG?.authDomain);
 
@@ -19,7 +21,8 @@ export function loadFirebase() {
       const app = appSdk.initializeApp(FIREBASE_CONFIG);
       // Memóriabeli gyorsítótár elég: a helyi igazság a localStorage, a feltöltetlen változást induláskor újra felismerjük.
       const db = storeSdk.initializeFirestore(app, { localCache: storeSdk.memoryLocalCache() });
-      return { authSdk, storeSdk, auth: authSdk.getAuth(app), db };
+      loaded = { authSdk, storeSdk, auth: authSdk.getAuth(app), db };
+      return loaded;
     }).catch((error) => {
       ready = null;
       throw error;
@@ -28,11 +31,20 @@ export function loadFirebase() {
   return ready;
 }
 
-export async function signIn() {
-  const { authSdk, auth } = await loadFirebase();
+// Előtöltés: a gomb fölé vitt egér, fókusz vagy érintés már letölti az SDK-t, mire a kattintás megérkezik.
+export function preloadFirebase() {
+  if (syncConfigured()) loadFirebase().catch(() => {});
+}
+
+function popup({ authSdk, auth }) {
   const provider = new authSdk.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  return (await authSdk.signInWithPopup(auth, provider)).user;
+  return authSdk.signInWithPopup(auth, provider).then((result) => result.user);
+}
+
+// Kattintásból hívandó, előtte semmi várakozás: betöltött SDK-nál az ablak azonnal nyílik.
+export function signIn() {
+  return loaded ? popup(loaded) : loadFirebase().then(popup);
 }
 
 export async function signOutUser() {

@@ -123,8 +123,10 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // no-cache: a böngésző a szervernél ellenőrzi a fájlt (változatlannál 304, olcsó), így egy új közzététel azonnal látszik.
+  const fresh = request.mode === "navigate" ? fetch(request.url, { cache: "no-cache" }) : fetch(request, { cache: "no-cache" });
   event.respondWith(
-    fetch(request)
+    fresh
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
